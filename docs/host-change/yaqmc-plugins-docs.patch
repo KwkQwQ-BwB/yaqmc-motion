@@ -1,0 +1,243 @@
+From f600773ba89111150b091e119480251817d06000 Mon Sep 17 00:00:00 2001
+From: Motion for YAQMC <noreply@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 08:43:25 -0800
+Subject: [PATCH] docs(plugins): document motion style hooks and rule settings
+
+Style API: route page, navigation direction and lyrics root state, the
+[data-yaqmc="page"] and [data-yaqmc="lyrics-stage"] hooks, how the
+lyrics sheet settles a plugin-provided animation, and settings exposed as
+--yaqmc-setting-<plugin>--<field> variables for cssVariables schemas.
+
+Settings: up to 256 fields, groups, inherits with Reset (null), preview
+samples and { value, label } select options. English, zh-CN and the
+starter's offline mirror.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docs/plugin-development.md                    | 10 ++++++
+ docs/plugin-style-api.md                      | 31 +++++++++++++++----
+ docs/zh-CN/plugin-development.md              |  9 ++++++
+ docs/zh-CN/plugin-style-api.md                | 19 +++++++++++-
+ .../starter/api/docs/plugin-development.md    | 10 ++++++
+ plugins/starter/api/docs/plugin-style-api.md  | 31 +++++++++++++++----
+ .../api/docs/zh-CN/plugin-development.md      |  9 ++++++
+ .../api/docs/zh-CN/plugin-style-api.md        | 19 +++++++++++-
+ 8 files changed, 124 insertions(+), 14 deletions(-)
+
+diff --git a/docs/plugin-development.md b/docs/plugin-development.md
+index 8507adb..bb92c5d 100644
+--- a/docs/plugin-development.md
++++ b/docs/plugin-development.md
+@@ -83,3 +83,13 @@ requires the user to approve the new permissions before activation. See [manifes
+ 
+ Settings are a declarative schema rendered by YAQMC. Plugins cannot inject DOM into Settings. Password fields stay
+ out of diagnostics. UI slots (`ui.contextMenu.track`, Player Bar, sidebar) are declarative; YAQMC renders them.
++
++A schema holds up to 256 fields. Optional layout and rule keys, ignored by older forms:
++
++- `groups: [{ id, label, description?, collapsed? }]` and a field's `group` render related fields as collapsible sections.
++- `inherits: [fieldId, …]` on a `select` or `number` field lets it stay empty. The form shows the value in effect and
++  the field it comes from (the first set field in the list, else the first default), and **Reset** writes `null`.
++  Writing `null` clears any non-required field.
++- `preview: true` renders a replayable sample, `[data-yaqmc-setting-preview="<field>"] > [data-yaqmc-setting-preview-sample]`,
++  that carries the form's current values as setting variables ([style API](plugin-style-api.md)).
++- `select` options may be `{ "value": "…", "label": "…" }`; the value is stored, the label shown.
+diff --git a/docs/plugin-style-api.md b/docs/plugin-style-api.md
+index 212cf1d..d0e0d51 100644
+--- a/docs/plugin-style-api.md
++++ b/docs/plugin-style-api.md
+@@ -7,12 +7,31 @@ names are **unsupported**. Frontend refactors may change those classes without a
+ 
+ ## Selectors (v1)
+ 
+-| Selector                     | Target                          |
+-| ---------------------------- | ------------------------------- |
+-| `[data-yaqmc="sidebar"]`     | Primary navigation              |
+-| `[data-yaqmc="player-bar"]`  | Bottom player                   |
+-| `[data-yaqmc="queue"]`       | Queue panel                     |
+-| `[data-yaqmc="track-title"]` | Current title in the player bar |
++| Selector                      | Target                                                                                                      |
++| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
++| `[data-yaqmc="sidebar"]`      | Primary navigation                                                                                          |
++| `[data-yaqmc="player-bar"]`   | Bottom player                                                                                               |
++| `[data-yaqmc="queue"]`        | Queue panel                                                                                                 |
++| `[data-yaqmc="track-title"]`  | Current title in the player bar                                                                             |
++| `[data-yaqmc="page"]`         | Route content; remounts on every navigation                                                                 |
++| `[data-yaqmc="lyrics-stage"]` | Lyrics page sheet (`data-stage`: `entering`, `open`, `exiting`; `data-stage-armed` once an enter may start) |
++
++## Root state
++
++`<html>` carries `data-yaqmc-page` (the current route page: `home`, `search`, `settings`, `plugin-page`, …),
++`data-yaqmc-nav` (`forward` or `back`: how that route was reached) and `data-yaqmc-lyrics` while the lyrics page
++covers the app. Portaled menus and dialogs can match them too.
++
++The lyrics sheet ends an enter or exit when the animations on `[data-yaqmc="lyrics-stage"]` end, whatever their
++keyframes, and waits their computed duration if no event arrives. A `0s` stage animation (for example
++`animation: none; animation-duration: 0s`) settles at once. Reduced motion skips the transition as before.
++
++## Settings as CSS variables
++
++A style plugin whose `settingsSchema` sets `"cssVariables": true` receives its stored settings as custom properties
++on `:root`, inside its own layer: `--yaqmc-setting-<plugin id, other than a-z 0-9 - replaced by ->--<field id>`.
++Only numbers, booleans (`1`/`0`), `#RRGGBB` colors and ident-like strings (`[A-Za-z0-9_-]`, up to 64) are exposed.
++Unset fields are absent, so `var(--yaqmc-setting-…, fallback)` falls back. Changes apply without reloading the plugin.
+ 
+ ## Custom properties (v1)
+ 
+diff --git a/docs/zh-CN/plugin-development.md b/docs/zh-CN/plugin-development.md
+index 54dbba2..f6dcaac 100644
+--- a/docs/zh-CN/plugin-development.md
++++ b/docs/zh-CN/plugin-development.md
+@@ -69,3 +69,12 @@ React；账号代码只能使用插件私有的不透明凭据句柄。更新时
+ 才能激活。冻结契约与限制见[清单](plugin-manifest.md)、[平台](plugin-platform.md)和[安全](plugin-security.md)。
+ 
+ 设置使用声明式 schema，由 YAQMC 渲染。插件不能向设置页注入 DOM。密码字段不会进入诊断。UI 插槽由 YAQMC 渲染。
++
++一个 schema 最多 256 个字段。以下可选的布局与规则键会被旧版表单忽略：
++
++- `groups: [{ id, label, description?, collapsed? }]` 与字段的 `group` 把相关字段渲染为可折叠分组。
++- `select` 或 `number` 字段的 `inherits: [fieldId, …]` 允许留空（继承）。表单显示当前生效的值及其来源字段（列表中第一个已设置的
++  字段，否则为第一个默认值），**重置**写入 `null`。写入 `null` 会清除任何非必填字段。
++- `preview: true` 渲染可重播的示例 `[data-yaqmc-setting-preview="<字段>"] > [data-yaqmc-setting-preview-sample]`，并以设置变量携带
++  表单当前的值（见[样式 API](plugin-style-api.md)）。
++- `select` 选项可以是 `{ "value": "…", "label": "…" }`：保存 value，显示 label。
+diff --git a/docs/zh-CN/plugin-style-api.md b/docs/zh-CN/plugin-style-api.md
+index de4e4ce..721d761 100644
+--- a/docs/zh-CN/plugin-style-api.md
++++ b/docs/zh-CN/plugin-style-api.md
+@@ -7,7 +7,24 @@
+ 
+ ## 选择器（v1）
+ 
+-`[data-yaqmc="sidebar"]`、`[data-yaqmc="player-bar"]`、`[data-yaqmc="queue"]`、`[data-yaqmc="track-title"]`。
++`[data-yaqmc="sidebar"]`、`[data-yaqmc="player-bar"]`、`[data-yaqmc="queue"]`、`[data-yaqmc="track-title"]`、
++`[data-yaqmc="page"]`（路由内容，每次导航重新挂载）、`[data-yaqmc="lyrics-stage"]`（歌词页面板；`data-stage` 为
++`entering`、`open`、`exiting`，可以开始进入动画时带 `data-stage-armed`）。
++
++## 根状态
++
++`<html>` 带有 `data-yaqmc-page`（当前路由页面：`home`、`search`、`settings`、`plugin-page` 等）、`data-yaqmc-nav`
++（`forward` 或 `back`，表示如何到达该页面），歌词页覆盖应用时还有 `data-yaqmc-lyrics`。通过 portal 渲染的菜单和对话框也能匹配。
++
++歌词面板在 `[data-yaqmc="lyrics-stage"]` 上的动画结束时完成进入或退出，不限关键帧名称；没有事件时按计算出的时长等待。
++时长为 `0s` 的面板动画（例如 `animation: none; animation-duration: 0s`）立即完成。减少动态效果时照旧跳过过渡。
++
++## 设置作为 CSS 变量
++
++`settingsSchema` 设置了 `"cssVariables": true` 的样式插件，会在自己的层内以 `:root` 自定义属性收到已保存的设置：
++`--yaqmc-setting-<插件 id，a-z 0-9 - 以外的字符替换为 ->--<字段 id>`。只暴露数字、布尔（`1`/`0`）、`#RRGGBB` 颜色和
++标识符形式的字符串（`[A-Za-z0-9_-]`，最多 64 个字符）。未设置的字段不存在，因此 `var(--yaqmc-setting-…, 默认值)` 会回退。
++修改无需重新加载插件即可生效。
+ 
+ ## 自定义属性（v1）
+ 
+diff --git a/plugins/starter/api/docs/plugin-development.md b/plugins/starter/api/docs/plugin-development.md
+index 8507adb..bb92c5d 100644
+--- a/plugins/starter/api/docs/plugin-development.md
++++ b/plugins/starter/api/docs/plugin-development.md
+@@ -83,3 +83,13 @@ requires the user to approve the new permissions before activation. See [manifes
+ 
+ Settings are a declarative schema rendered by YAQMC. Plugins cannot inject DOM into Settings. Password fields stay
+ out of diagnostics. UI slots (`ui.contextMenu.track`, Player Bar, sidebar) are declarative; YAQMC renders them.
++
++A schema holds up to 256 fields. Optional layout and rule keys, ignored by older forms:
++
++- `groups: [{ id, label, description?, collapsed? }]` and a field's `group` render related fields as collapsible sections.
++- `inherits: [fieldId, …]` on a `select` or `number` field lets it stay empty. The form shows the value in effect and
++  the field it comes from (the first set field in the list, else the first default), and **Reset** writes `null`.
++  Writing `null` clears any non-required field.
++- `preview: true` renders a replayable sample, `[data-yaqmc-setting-preview="<field>"] > [data-yaqmc-setting-preview-sample]`,
++  that carries the form's current values as setting variables ([style API](plugin-style-api.md)).
++- `select` options may be `{ "value": "…", "label": "…" }`; the value is stored, the label shown.
+diff --git a/plugins/starter/api/docs/plugin-style-api.md b/plugins/starter/api/docs/plugin-style-api.md
+index 212cf1d..d0e0d51 100644
+--- a/plugins/starter/api/docs/plugin-style-api.md
++++ b/plugins/starter/api/docs/plugin-style-api.md
+@@ -7,12 +7,31 @@ names are **unsupported**. Frontend refactors may change those classes without a
+ 
+ ## Selectors (v1)
+ 
+-| Selector                     | Target                          |
+-| ---------------------------- | ------------------------------- |
+-| `[data-yaqmc="sidebar"]`     | Primary navigation              |
+-| `[data-yaqmc="player-bar"]`  | Bottom player                   |
+-| `[data-yaqmc="queue"]`       | Queue panel                     |
+-| `[data-yaqmc="track-title"]` | Current title in the player bar |
++| Selector                      | Target                                                                                                      |
++| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
++| `[data-yaqmc="sidebar"]`      | Primary navigation                                                                                          |
++| `[data-yaqmc="player-bar"]`   | Bottom player                                                                                               |
++| `[data-yaqmc="queue"]`        | Queue panel                                                                                                 |
++| `[data-yaqmc="track-title"]`  | Current title in the player bar                                                                             |
++| `[data-yaqmc="page"]`         | Route content; remounts on every navigation                                                                 |
++| `[data-yaqmc="lyrics-stage"]` | Lyrics page sheet (`data-stage`: `entering`, `open`, `exiting`; `data-stage-armed` once an enter may start) |
++
++## Root state
++
++`<html>` carries `data-yaqmc-page` (the current route page: `home`, `search`, `settings`, `plugin-page`, …),
++`data-yaqmc-nav` (`forward` or `back`: how that route was reached) and `data-yaqmc-lyrics` while the lyrics page
++covers the app. Portaled menus and dialogs can match them too.
++
++The lyrics sheet ends an enter or exit when the animations on `[data-yaqmc="lyrics-stage"]` end, whatever their
++keyframes, and waits their computed duration if no event arrives. A `0s` stage animation (for example
++`animation: none; animation-duration: 0s`) settles at once. Reduced motion skips the transition as before.
++
++## Settings as CSS variables
++
++A style plugin whose `settingsSchema` sets `"cssVariables": true` receives its stored settings as custom properties
++on `:root`, inside its own layer: `--yaqmc-setting-<plugin id, other than a-z 0-9 - replaced by ->--<field id>`.
++Only numbers, booleans (`1`/`0`), `#RRGGBB` colors and ident-like strings (`[A-Za-z0-9_-]`, up to 64) are exposed.
++Unset fields are absent, so `var(--yaqmc-setting-…, fallback)` falls back. Changes apply without reloading the plugin.
+ 
+ ## Custom properties (v1)
+ 
+diff --git a/plugins/starter/api/docs/zh-CN/plugin-development.md b/plugins/starter/api/docs/zh-CN/plugin-development.md
+index 54dbba2..f6dcaac 100644
+--- a/plugins/starter/api/docs/zh-CN/plugin-development.md
++++ b/plugins/starter/api/docs/zh-CN/plugin-development.md
+@@ -69,3 +69,12 @@ React；账号代码只能使用插件私有的不透明凭据句柄。更新时
+ 才能激活。冻结契约与限制见[清单](plugin-manifest.md)、[平台](plugin-platform.md)和[安全](plugin-security.md)。
+ 
+ 设置使用声明式 schema，由 YAQMC 渲染。插件不能向设置页注入 DOM。密码字段不会进入诊断。UI 插槽由 YAQMC 渲染。
++
++一个 schema 最多 256 个字段。以下可选的布局与规则键会被旧版表单忽略：
++
++- `groups: [{ id, label, description?, collapsed? }]` 与字段的 `group` 把相关字段渲染为可折叠分组。
++- `select` 或 `number` 字段的 `inherits: [fieldId, …]` 允许留空（继承）。表单显示当前生效的值及其来源字段（列表中第一个已设置的
++  字段，否则为第一个默认值），**重置**写入 `null`。写入 `null` 会清除任何非必填字段。
++- `preview: true` 渲染可重播的示例 `[data-yaqmc-setting-preview="<字段>"] > [data-yaqmc-setting-preview-sample]`，并以设置变量携带
++  表单当前的值（见[样式 API](plugin-style-api.md)）。
++- `select` 选项可以是 `{ "value": "…", "label": "…" }`：保存 value，显示 label。
+diff --git a/plugins/starter/api/docs/zh-CN/plugin-style-api.md b/plugins/starter/api/docs/zh-CN/plugin-style-api.md
+index de4e4ce..721d761 100644
+--- a/plugins/starter/api/docs/zh-CN/plugin-style-api.md
++++ b/plugins/starter/api/docs/zh-CN/plugin-style-api.md
+@@ -7,7 +7,24 @@
+ 
+ ## 选择器（v1）
+ 
+-`[data-yaqmc="sidebar"]`、`[data-yaqmc="player-bar"]`、`[data-yaqmc="queue"]`、`[data-yaqmc="track-title"]`。
++`[data-yaqmc="sidebar"]`、`[data-yaqmc="player-bar"]`、`[data-yaqmc="queue"]`、`[data-yaqmc="track-title"]`、
++`[data-yaqmc="page"]`（路由内容，每次导航重新挂载）、`[data-yaqmc="lyrics-stage"]`（歌词页面板；`data-stage` 为
++`entering`、`open`、`exiting`，可以开始进入动画时带 `data-stage-armed`）。
++
++## 根状态
++
++`<html>` 带有 `data-yaqmc-page`（当前路由页面：`home`、`search`、`settings`、`plugin-page` 等）、`data-yaqmc-nav`
++（`forward` 或 `back`，表示如何到达该页面），歌词页覆盖应用时还有 `data-yaqmc-lyrics`。通过 portal 渲染的菜单和对话框也能匹配。
++
++歌词面板在 `[data-yaqmc="lyrics-stage"]` 上的动画结束时完成进入或退出，不限关键帧名称；没有事件时按计算出的时长等待。
++时长为 `0s` 的面板动画（例如 `animation: none; animation-duration: 0s`）立即完成。减少动态效果时照旧跳过过渡。
++
++## 设置作为 CSS 变量
++
++`settingsSchema` 设置了 `"cssVariables": true` 的样式插件，会在自己的层内以 `:root` 自定义属性收到已保存的设置：
++`--yaqmc-setting-<插件 id，a-z 0-9 - 以外的字符替换为 ->--<字段 id>`。只暴露数字、布尔（`1`/`0`）、`#RRGGBB` 颜色和
++标识符形式的字符串（`[A-Za-z0-9_-]`，最多 64 个字符）。未设置的字段不存在，因此 `var(--yaqmc-setting-…, 默认值)` 会回退。
++修改无需重新加载插件即可生效。
+ 
+ ## 自定义属性（v1）
+ 
+-- 
+2.47.3
+

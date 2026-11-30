@@ -1,0 +1,14 @@
+{
+  "name": "yaqmc-motion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Configurable transition effects plugin for YAQMC.",
+  "homepage": "https://github.com/KwkQwQ-BwB/yaqmc-motion",
+  "engines": { "node": ">=22.2.0" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test"
+  }
+}

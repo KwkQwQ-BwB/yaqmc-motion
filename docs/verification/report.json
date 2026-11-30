@@ -1,0 +1,511 @@
+{
+  "host": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) @yaqmc/desktop/0.1.3-beta.4 Chrome/150.0.7871.250 Electron/43.8.3 Safari/537.36",
+    "url": "http://127.0.0.1:1420/?uiDiagnostics=1"
+  },
+  "checks": [
+    {
+      "name": "host hooks: page, direction and page container are exposed",
+      "ok": true,
+      "detail": {
+        "hooks": {
+          "page": "settings",
+          "nav": "forward",
+          "lyrics": false,
+          "styleNodes": 0
+        },
+        "main": {
+          "name": "page-enter",
+          "duration": "0.18s",
+          "direction": "normal",
+          "slide": "",
+          "running": [
+            "page-enter:running"
+          ]
+        }
+      }
+    },
+    {
+      "name": "install: enabled with only style.register",
+      "ok": true,
+      "detail": {
+        "id": "dev.motion.yaqmc",
+        "version": "1.0.0",
+        "enabled": true,
+        "sha256": "3db30b8c39f2d3ebec3af58c5abeda0e055412678e02b2ab5d4e43f29c2eebb4",
+        "permissions": [
+          "style.register"
+        ]
+      }
+    },
+    {
+      "name": "install: stylesheet + settings variables are in the document",
+      "ok": true,
+      "detail": {
+        "page": "settings",
+        "nav": "forward",
+        "lyrics": false,
+        "styleNodes": 2
+      }
+    },
+    {
+      "name": "install: global default exposed to CSS",
+      "ok": true
+    },
+    {
+      "name": "navigate: page plays the global Fade in for 220ms",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "48px 0",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "back: direction is back and geometry is mirrored",
+      "ok": true,
+      "detail": {
+        "hooks": {
+          "page": "settings",
+          "nav": "back",
+          "lyrics": false,
+          "styleNodes": 2
+        },
+        "main": {
+          "name": "yqm-fade",
+          "duration": "0.22s",
+          "direction": "normal",
+          "slide": "-48px 0",
+          "running": [
+            "yqm-fade:running"
+          ]
+        }
+      }
+    },
+    {
+      "name": "dialog: plugin details dialog fades in",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "32px 0",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "settings: a change is saved and applied immediately",
+      "ok": true,
+      "detail": {
+        "all": "slide",
+        "all-ms": 220
+      }
+    },
+    {
+      "name": "settings: a change re-syncs styles in place (no style node removed)",
+      "ok": true
+    },
+    {
+      "name": "source: an inheriting rule names where its value comes from",
+      "ok": true,
+      "detail": "Inherited: Slide from Global default › Every transition"
+    },
+    {
+      "name": "source: page rule inherits the interaction rule before the global one",
+      "ok": true,
+      "detail": "Inherited: Fade and scale from By interaction › Menus"
+    },
+    {
+      "name": "none vs inherit: \"None\" is stored as an explicit rule with a reset",
+      "ok": true,
+      "detail": {
+        "value": "none",
+        "source": "Set here; overrides inherited rules",
+        "reset": true
+      }
+    },
+    {
+      "name": "reset: the rule returns to inherit (removed, not \"none\")",
+      "ok": true,
+      "detail": {
+        "saved": false,
+        "select": "",
+        "css": ""
+      }
+    },
+    {
+      "name": "preview: replay plays the effective preset",
+      "ok": true,
+      "detail": {
+        "name": "yqm-slide",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "48px 0",
+        "running": [
+          "yqm-slide:running"
+        ]
+      }
+    },
+    {
+      "name": "preview: a \"None\" rule previews nothing",
+      "ok": true,
+      "detail": {
+        "name": "none",
+        "duration": "0s",
+        "direction": "reverse",
+        "slide": "0 100%",
+        "running": []
+      }
+    },
+    {
+      "name": "desktop: every visible row aligns its control in one column (±1px)",
+      "ok": true,
+      "detail": {
+        "rows": 200,
+        "lefts": [
+          510
+        ],
+        "samples": [
+          {
+            "control": 510,
+            "columns": 3,
+            "template": "198px 208px 240px",
+            "width": 702
+          }
+        ]
+      }
+    },
+    {
+      "name": "mobile: rules are one column with 44px controls",
+      "ok": true,
+      "detail": [
+        {
+          "columns": 1,
+          "control": 44
+        },
+        {
+          "columns": 1,
+          "control": 44
+        },
+        {
+          "columns": 1,
+          "control": 44
+        }
+      ]
+    },
+    {
+      "name": "toggle: switching either way replays the toggle animation",
+      "ok": true,
+      "detail": [
+        "yqm-slide-b",
+        "yqm-slide"
+      ]
+    },
+    {
+      "name": "menu: dropdown uses the interaction rule (scale) and keeps focus",
+      "ok": true,
+      "detail": {
+        "listbox": {
+          "name": "yqm-scale",
+          "duration": "0.22s",
+          "direction": "normal",
+          "slide": "12px 0",
+          "running": [
+            "yqm-scale:running"
+          ]
+        },
+        "focusInside": true
+      }
+    },
+    {
+      "name": "press: holding a button plays press feedback",
+      "ok": true,
+      "detail": {
+        "name": "yqm-slide",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "2px 0",
+        "running": [
+          "undefined:running",
+          "undefined:running",
+          "undefined:running",
+          "yqm-slide:running"
+        ]
+      }
+    },
+    {
+      "name": "tab: the newly shown panel content animates",
+      "ok": true,
+      "detail": {
+        "name": "yqm-slide",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "24px 0",
+        "running": []
+      }
+    },
+    {
+      "name": "reduced motion: no plugin animation runs",
+      "ok": true,
+      "detail": {
+        "name": "page-enter",
+        "duration": "0s",
+        "direction": "normal",
+        "slide": "",
+        "running": [
+          "page-enter:finished"
+        ]
+      }
+    },
+    {
+      "name": "disable: no plugin styles; the stock page animation is back",
+      "ok": true,
+      "detail": {
+        "hooks": {
+          "page": "settings",
+          "nav": "forward",
+          "lyrics": false,
+          "styleNodes": 0
+        },
+        "main": {
+          "name": "page-enter",
+          "duration": "0.18s",
+          "direction": "normal",
+          "slide": "",
+          "running": [
+            "page-enter:running"
+          ]
+        }
+      }
+    },
+    {
+      "name": "re-enable: saved rules apply again",
+      "ok": true,
+      "detail": {
+        "name": "yqm-slide",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "48px 0",
+        "running": [
+          "yqm-slide:running"
+        ]
+      }
+    },
+    {
+      "name": "existing plugin: settings render in the classic layout and save",
+      "ok": true,
+      "detail": {
+        "id": "dev.yaqmc.example.actions",
+        "field": "prefix",
+        "value": "motion-check",
+        "plain": 2,
+        "ruleRows": 0
+      }
+    },
+    {
+      "name": "restart: rules persist and apply without opening settings",
+      "ok": true,
+      "detail": {
+        "saved": {
+          "all": "slide",
+          "all-ms": 220,
+          "i-menu": "scale",
+          "lyrics-back": "none"
+        },
+        "css": {
+          "all": "slide",
+          "menu": "scale",
+          "close": "none"
+        }
+      }
+    },
+    {
+      "name": "restart: the existing plugin kept its saved value",
+      "ok": true,
+      "detail": {
+        "notify": true,
+        "prefix": "motion-check"
+      }
+    },
+    {
+      "name": "restart: navigation uses the saved global Slide",
+      "ok": true,
+      "detail": {
+        "name": "yqm-slide",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "48px 0",
+        "running": [
+          "yqm-slide:running"
+        ]
+      }
+    },
+    {
+      "name": "list: track rows animate in with the list rule",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "16px 0",
+        "running": [
+          "undefined:running",
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "drawer: queue panel uses the drawer rule",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "64px 0",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "list: queue rows animate with the list rule",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "16px 0",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "lyrics open: the sheet plays the inherited Fade in",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "normal",
+        "slide": "0 100%",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    },
+    {
+      "name": "lyrics menu: still fades in while the close rule is None, focus moves into it",
+      "ok": true,
+      "detail": {
+        "menu": {
+          "name": "yqm-fade",
+          "duration": "0.22s",
+          "direction": "normal",
+          "slide": "12px 0",
+          "running": [
+            "yqm-fade:running"
+          ]
+        },
+        "focus": true
+      }
+    },
+    {
+      "name": "lyrics close: \"None\" closes at once (no 500ms host slide)",
+      "ok": true,
+      "detail": {
+        "closeMs": 119
+      }
+    },
+    {
+      "name": "playback: position keeps advancing across the lyrics transitions",
+      "ok": true,
+      "detail": {
+        "before": {
+          "positionMs": 3000,
+          "isPlaying": true,
+          "lyricsOpen": false,
+          "stage": "closed"
+        },
+        "mid": {
+          "positionMs": 4000,
+          "isPlaying": true,
+          "lyricsOpen": true,
+          "stage": "open"
+        },
+        "after": {
+          "positionMs": 4000,
+          "isPlaying": true,
+          "lyricsOpen": false,
+          "stage": "closed"
+        }
+      }
+    },
+    {
+      "name": "lyrics close: inheriting Back plays the open transition reversed",
+      "ok": true,
+      "detail": {
+        "name": "yqm-fade",
+        "duration": "0.22s",
+        "direction": "reverse",
+        "slide": "0 100%",
+        "running": [
+          "yqm-fade:running"
+        ]
+      }
+    }
+  ],
+  "states": {
+    "stock": {
+      "hooks": {
+        "page": "settings",
+        "nav": "forward",
+        "lyrics": false,
+        "styleNodes": 0
+      },
+      "main": {
+        "name": "page-enter",
+        "duration": "0.18s",
+        "direction": "normal",
+        "slide": "",
+        "running": [
+          "page-enter:running"
+        ]
+      }
+    },
+    "restart": {
+      "saved": {
+        "all": "slide",
+        "all-ms": 220,
+        "i-menu": "scale",
+        "lyrics-back": "none"
+      },
+      "css": {
+        "all": "slide",
+        "menu": "scale",
+        "close": "none"
+      }
+    }
+  },
+  "installed": {
+    "id": "dev.motion.yaqmc",
+    "version": "1.0.0",
+    "enabled": true,
+    "sha256": "3db30b8c39f2d3ebec3af58c5abeda0e055412678e02b2ab5d4e43f29c2eebb4",
+    "permissions": [
+      "style.register"
+    ]
+  },
+  "example": {
+    "id": "dev.yaqmc.example.actions",
+    "field": "prefix",
+    "value": "motion-check",
+    "plain": 2,
+    "ruleRows": 0
+  }
+}
