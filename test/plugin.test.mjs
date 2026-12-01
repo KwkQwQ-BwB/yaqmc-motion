@@ -93,3 +93,14 @@ test('importantize promotes declarations but never keyframes', () => {
   assert.match(css, /@container style\(--x: fade\)\{\.b\{animation-name: k !important;\}/);
   assert.match(css, /@keyframes k\{from\{opacity: 0;\}/);
 });
+
+test('every visible setting text has zh-CN and zh-TW translations keyed by its English', () => {
+  const texts = [
+    ...schema.groups.flatMap((group) => [group.label, group.description]),
+    ...schema.fields.flatMap((field) => [field.label, ...(field.options ?? []).map((option) => option.label)]),
+  ];
+  for (const locale of ['zh-CN', 'zh-TW']) {
+    for (const text of texts) assert.match(schema.i18n[locale][text] ?? '', /\p{Script=Han}/u, `${locale}: ${text}`);
+  }
+  assert.equal(schema.i18n['zh-TW']['Close lyrics · duration (ms)'], '關閉歌詞 · 時長（毫秒）');
+});

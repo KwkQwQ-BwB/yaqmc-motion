@@ -111,6 +111,15 @@ async function openGroup(page, group) {
   if (!(await details.evaluate((node) => node.open))) await details.locator('summary').click();
 }
 
+/** Settings → Language, driven through the real Select; `[settingsNav, comboLabel]` are in the current language. */
+async function setLanguage(page, [settingsNav, comboLabel], option) {
+  await go(page, settingsNav);
+  await settle(page, 400);
+  await page.getByRole('combobox', { name: comboLabel }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+  await settle(page, 300);
+}
+
 // ── Phase A: real host, real install, real settings UI ───────────────────
 let { app, page } = await launch();
 try {
@@ -214,6 +223,32 @@ try {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.keyboard.press('Escape');
   await settle(page, 400);
+
+  // Settings text follows the app language; the saved rules do not change.
+  const savedBefore = JSON.stringify(await settings(page));
+  const localized = {};
+  for (const [option, ui, nav, group, rowLabel, source] of [
+    ['简体中文', ['Settings', 'Application language'], '插件', '按交互类型', '标签页切换', '继承：滑动，来自 全局默认 › 所有过渡'],
+    ['繁體中文', ['设置', '应用语言'], '外掛', '依互動類型', '分頁切換', '繼承：滑動，來自 全域預設 › 所有過渡'],
+  ]) {
+    await setLanguage(page, ui, option);
+    await go(page, nav);
+    await settle(page, 800);
+    await page.locator('button.plugin-card__name', { hasText: 'Motion' }).first().click();
+    await page.waitForSelector('.plugin-dialog .plugin-settings', { timeout: 10_000 });
+    await openGroup(page, group);
+    const target = row(page, group, rowLabel);
+    localized[option] = {
+      source: (await target.locator('.plugin-settings__source').textContent()).trim(),
+      options: await target.locator('select option').allTextContents(),
+    };
+    if (option === '简体中文') await shot(page, 'settings-zh-CN');
+    await page.keyboard.press('Escape');
+    await settle(page, 300);
+    check(`i18n: ${option} labels, presets and source line`, localized[option].source === source && localized[option].options.includes(option === '简体中文' ? '柔和弹簧' : '柔和彈簧'), localized[option]);
+  }
+  await setLanguage(page, ['設定', '應用語言'], 'English');
+  check('i18n: switching languages never rewrites saved rules', JSON.stringify(await settings(page)) === savedBefore);
 
   // Interactions on real host surfaces.
   await go(page, 'Settings');

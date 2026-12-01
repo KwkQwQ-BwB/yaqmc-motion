@@ -1,7 +1,7 @@
 # Motion test checklist
 
-Each step: what to do → what you should see. Run on a YAQMC build that includes the host change
-(`docs/host-change/`). Start from a fresh install of the plugin unless a step says otherwise.
+Each step: what to do → what you should see. Run on a YAQMC build that includes
+YAQMC/YAQMC@535911a (`main` after 0.1.3-beta.4). Start from a fresh install of the plugin unless a step says otherwise.
 
 | #   | Operation | Expected result |
 | --- | --------- | --------------- |
@@ -26,3 +26,4 @@ Each step: what to do → what you should see. Run on a YAQMC build that include
 | 19  | Plugins → Motion → **Disable**. Navigate and open/close lyrics. Then **Enable**. | Disabled: YAQMC's own animations return (lyrics slides up/down in 500 ms). Enabled: the saved rules apply again. |
 | 20  | Plugin details on a wide window, then on a narrow window or phone. | Desktop: every row's control lines up in one column. Narrow: one column, full-width controls at least 44 px tall. |
 | 21  | Open another plugin's settings (for example the *Actions* example) and change a value. | Same classic form as before, the value saves and survives a restart. |
+| 22  | Settings → Language → 简体中文, open Motion's settings; then 繁體中文, then English. | Group titles, rule names, presets, descriptions and source lines switch language in the open form; the selected values stay the same. |

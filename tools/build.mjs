@@ -111,7 +111,7 @@ export function manifest() {
       'Settings: global, per interaction, per page, and per interaction on one page. Honors reduced motion.',
     version: meta.version,
     apiVersion: 2,
-    authors: ['Motion for YAQMC'],
+    authors: ['KwkQwQ-BwB'],
     homepage: meta.homepage,
     repository: meta.homepage,
     license: 'MIT',

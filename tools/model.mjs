@@ -22,6 +22,56 @@ export const PRESETS = [
   { value: 'spring', label: 'Soft spring' },
 ];
 
+/** zh-CN / zh-TW for every English phrase the settings use; `{}` marks where a translated part goes. */
+const ZH = {
+  None: ['无', '無'],
+  'Fade in': ['淡入', '淡入'],
+  Slide: ['滑动', '滑動'],
+  Rise: ['上浮', '上浮'],
+  'Fade and scale': ['淡入缩放', '淡入縮放'],
+  'Zoom settle': ['缩放回落', '縮放回落'],
+  'Soft spring': ['柔和弹簧', '柔和彈簧'],
+  'Open / navigate': ['打开 / 导航', '打開 / 導覽'],
+  'Back / close': ['返回 / 关闭', '返回 / 關閉'],
+  'Tab switch': ['标签页切换', '分頁切換'],
+  Menus: ['菜单', '選單'],
+  Dialogs: ['对话框', '對話框'],
+  Drawers: ['抽屉', '抽屜'],
+  'List changes': ['列表变化', '清單變化'],
+  'Button press': ['按钮按下', '按鈕按下'],
+  'Switches and toggles': ['开关与切换', '開關與切換'],
+  Home: ['首页', '首頁'],
+  Explore: ['发现', '發現'],
+  Search: ['搜索', '搜尋'],
+  Library: ['音乐库', '音樂庫'],
+  'Song, album, artist and playlist': ['歌曲、专辑、歌手和歌单', '歌曲、專輯、歌手和歌單'],
+  Settings: ['设置', '設定'],
+  'Plugins and plugin pages': ['插件和插件页面', '外掛和外掛頁面'],
+  Statistics: ['统计', '統計'],
+  Lyrics: ['歌词', '歌詞'],
+  'Every transition': ['所有过渡', '所有過渡'],
+  'Whole page': ['整个页面', '整個頁面'],
+  'Open lyrics': ['打开歌词', '打開歌詞'],
+  'Close lyrics': ['关闭歌词', '關閉歌詞'],
+  'Global default': ['全局默认', '全域預設'],
+  'By interaction': ['按交互类型', '依互動類型'],
+  'Page: {}': ['页面：{}', '頁面：{}'],
+  '{} · duration (ms)': ['{} · 时长（毫秒）', '{} · 時長（毫秒）'],
+  'Applies wherever no page or interaction rule is set. Reduced motion turns every transition off.': [
+    '未设置页面或交互规则时使用。开启“减少动态效果”时关闭所有过渡。',
+    '未設定頁面或互動規則時使用。開啟「減少動態效果」時關閉所有過渡。',
+  ],
+  'Inherit uses the global default. Back / close inherits Open / navigate and plays it reversed.': [
+    '“继承”使用全局默认。“返回 / 关闭”继承“打开 / 导航”并反向播放。',
+    '「繼承」使用全域預設。「返回 / 關閉」繼承「打開 / 導覽」並反向播放。',
+  ],
+  'The first row applies to everything on this page; the rows below override single interactions.': [
+    '第一行作用于本页的所有过渡；下面各行覆盖单个交互。',
+    '第一列套用於本頁的所有過渡；下方各列覆寫單一互動。',
+  ],
+};
+export const LOCALES = ['zh-CN', 'zh-TW'];
+
 const SPRING = 'linear(0, 0.13 6%, 0.46 15%, 0.83 27%, 1.03 40%, 1.06 48%, 1.035 58%, 1.004 74%, 1)';
 const EASE_IN = 'cubic-bezier(0.2, 0, 0, 1)';
 
@@ -114,21 +164,38 @@ export function cssChain(ids, ms) {
 }
 
 export function settingsSchema() {
+  const i18n = Object.fromEntries(LOCALES.map((locale) => [locale, {}]));
+  /** English text built by `compose(word)`, recorded with its translations (host keys i18n by the English). */
+  const say = (compose) => {
+    const [en, ...translated] = [-1, ...LOCALES.keys()].map((i) =>
+      compose((phrase) => (i < 0 ? phrase : ZH[phrase][i])),
+    );
+    LOCALES.forEach((locale, i) => (i18n[locale][en] = translated[i]));
+    return en;
+  };
+  const fill = (template, part) => (word) => word(template).replace('{}', word(part));
+  for (const option of PRESETS) say((word) => word(option.label));
   const groups = [
     {
       id: 'global',
-      label: 'Global default',
-      description: 'Applies wherever no page or interaction rule is set. Reduced motion turns every transition off.',
+      label: say((word) => word('Global default')),
+      description: say((word) =>
+        word('Applies wherever no page or interaction rule is set. Reduced motion turns every transition off.'),
+      ),
     },
     {
       id: 'interactions',
-      label: 'By interaction',
-      description: 'Inherit uses the global default. Back / close inherits Open / navigate and plays it reversed.',
+      label: say((word) => word('By interaction')),
+      description: say((word) =>
+        word('Inherit uses the global default. Back / close inherits Open / navigate and plays it reversed.'),
+      ),
     },
     ...PAGES.map((page) => ({
       id: `page-${page.id}`,
-      label: `Page: ${page.label}`,
-      description: `The first row applies to everything on this page; the rows below override single interactions.`,
+      label: say(fill('Page: {}', page.label)),
+      description: say((word) =>
+        word('The first row applies to everything on this page; the rows below override single interactions.'),
+      ),
       collapsed: true,
     })),
   ];
@@ -137,7 +204,7 @@ export function settingsSchema() {
     fields.push({
       id,
       type: 'select',
-      label,
+      label: say((word) => word(label)),
       group,
       options: PRESETS,
       preview: true,
@@ -147,7 +214,7 @@ export function settingsSchema() {
     fields.push({
       id: `${id}-ms`,
       type: 'number',
-      label: `${label} · duration (ms)`,
+      label: say(fill('{} · duration (ms)', label)),
       group,
       min: 0,
       max: MAX_MS,
@@ -164,7 +231,7 @@ export function settingsSchema() {
       rule(`${page.id}-${int.id}`, label, `page-${page.id}`, chain(page.id, int.id).slice(1));
     }
   }
-  return { cssVariables: true, groups, fields };
+  return { cssVariables: true, groups, fields, i18n };
 }
 
 const declarations = (page) =>

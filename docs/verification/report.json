@@ -30,9 +30,9 @@
       "ok": true,
       "detail": {
         "id": "dev.motion.yaqmc",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "enabled": true,
-        "sha256": "3db30b8c39f2d3ebec3af58c5abeda0e055412678e02b2ab5d4e43f29c2eebb4",
+        "sha256": "6d7d94d7f2afd40acd2fac8aa2142764ac47a9421bf3cae58978ad4e2846857d",
         "permissions": [
           "style.register"
         ]
@@ -198,6 +198,44 @@
           "control": 44
         }
       ]
+    },
+    {
+      "name": "i18n: 简体中文 labels, presets and source line",
+      "ok": true,
+      "detail": {
+        "source": "继承：滑动，来自 全局默认 › 所有过渡",
+        "options": [
+          "继承（滑动）",
+          "无",
+          "淡入",
+          "滑动",
+          "上浮",
+          "淡入缩放",
+          "缩放回落",
+          "柔和弹簧"
+        ]
+      }
+    },
+    {
+      "name": "i18n: 繁體中文 labels, presets and source line",
+      "ok": true,
+      "detail": {
+        "source": "繼承：滑動，來自 全域預設 › 所有過渡",
+        "options": [
+          "繼承（滑動）",
+          "無",
+          "淡入",
+          "滑動",
+          "上浮",
+          "淡入縮放",
+          "縮放回落",
+          "柔和彈簧"
+        ]
+      }
+    },
+    {
+      "name": "i18n: switching languages never rewrites saved rules",
+      "ok": true
     },
     {
       "name": "toggle: switching either way replays the toggle animation",
@@ -419,7 +457,7 @@
       "name": "lyrics close: \"None\" closes at once (no 500ms host slide)",
       "ok": true,
       "detail": {
-        "closeMs": 119
+        "closeMs": 122
       }
     },
     {
@@ -494,9 +532,9 @@
   },
   "installed": {
     "id": "dev.motion.yaqmc",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "enabled": true,
-    "sha256": "3db30b8c39f2d3ebec3af58c5abeda0e055412678e02b2ab5d4e43f29c2eebb4",
+    "sha256": "6d7d94d7f2afd40acd2fac8aa2142764ac47a9421bf3cae58978ad4e2846857d",
     "permissions": [
       "style.register"
     ]

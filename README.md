@@ -25,12 +25,13 @@ the global fade.
 The settings group these rules (global, by interaction, one collapsible section per page). Each row shows where
 its value comes from, has a **Replay** preview and a **Reset** back to inherit. Changes apply immediately and
 persist. The OS reduce-motion setting turns every transition off. Disabling the plugin restores YAQMC's own
-animations. The plugin is CSS only: no script, no data access, no network; it never touches playback, focus or input.
+animations. Settings text follows YAQMC's language: English, 简体中文 or 繁體中文. The plugin is CSS only: no script, no data access, no network; it never touches playback, focus or input.
 
 ## Host requirement
 
-Pages, the lyrics page, direction-aware Back and the settings form need a YAQMC build with the host change in
-[`docs/host-change/`](docs/host-change/). That change adds stable page/direction hooks, plugin settings as CSS
+Pages, the lyrics page, direction-aware Back, the settings form and its Chinese text need a YAQMC build that
+includes [YAQMC/YAQMC@535911a](https://github.com/YAQMC/YAQMC/commit/535911a) (on `main` since 2026-11-30, not in a
+tagged release yet; 0.1.3-beta.4 and earlier lack it). That change adds stable page/direction hooks, plugin settings as CSS
 variables, grouped/inheriting settings with previews, and lets plugins replace the lyrics sheet animation.
 On hosts without it the plugin still installs (YAQMC ≥ 0.1.2), but its settings cannot be opened ("too many
 fields") and only menus, dialogs, drawers, lists, tabs, presses and switches animate, with the default Fade
